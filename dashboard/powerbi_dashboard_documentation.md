@@ -15,7 +15,7 @@ Import `data/processed/health_facility_data_processed.csv`. Rebuild this file fr
 - `Calculated_Timeliness` ("On Time" or "Late", based on reporting dates)
 - `Consistency_Flag` ("Consistent", "Review Required", or "Unknown Sources", using a 20% relative AND 5-unit absolute threshold)
 - `Outlier_Flag` (boolean, using IQR method grouped by indicator)
-- `Reported_Value_Missing` (boolean, ground truth from data generation)
+- `Reported_Value_Missing` (boolean, derived from whether `Reported_Value` is missing)
 - Source comparison fields: `Source_Max`, `Source_Min`, `Source_Discrepancy`, `Source_Discrepancy_Pct`
 - `Month` (period field for time-based analysis)
 
