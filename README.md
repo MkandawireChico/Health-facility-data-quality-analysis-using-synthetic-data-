@@ -111,7 +111,7 @@ The repository includes automated tests for the reporting intake pipeline and a 
 
 ### Power BI report
 
-The Power BI dashboard is implemented and included in the repository:
+The four-page Power BI report structure is included in the repository. Its imported data snapshot still requires a refresh:
 
 - Power BI file: [dashboard/health_facility_data_quality_dashboard.pbix](dashboard/health_facility_data_quality_dashboard.pbix)
 - Dashboard documentation: [dashboard/powerbi_dashboard_documentation.md](dashboard/powerbi_dashboard_documentation.md)
@@ -120,17 +120,11 @@ The Power BI dashboard is implemented and included in the repository:
 - Source Consistency: [dashboard/Source_Consistency.png](dashboard/Source_Consistency.png)
 - Programme Monitoring: [dashboard/Programme_Monitoring.png](dashboard/Programme_Monitoring.png)
 
-### Power BI report screenshots
+### Power BI refresh status
 
-These are exports of the four Power BI report pages, not screenshots of the Streamlit app. The PBIX stores an imported data snapshot: after rebuilding the processed CSV, refresh the PBIX in Power BI Desktop, verify its unfiltered KPIs against the Key Findings above, save the report and regenerate these screenshots. Until that manual refresh is complete, the PBIX and screenshots should be treated as potentially stale.
+The existing PBIX and four PNG exports contain an older imported data snapshot. Visual inspection found 87% completeness, 81% timely reporting, 64% source consistency and 537 records requiring review. These figures do not match the current verified Python baseline above. The Source Consistency page also contains an outdated 10% threshold explanation.
 
-![Data Quality Overview](dashboard/Data_Quality_Overview.png)
-
-![Facility Performance](dashboard/Facility_Performance.png)
-
-![Source Consistency](dashboard/Source_Consistency.png)
-
-![Programme Monitoring](dashboard/Programme_Monitoring.png)
+The screenshots are therefore not displayed here as current results. Refresh the PBIX in Power BI Desktop, update its measures and threshold callout using [the Power BI refresh checklist](dashboard/powerbi_dashboard_documentation.md), verify all KPIs, save the report and replace the four PNG exports before presenting the Power BI pages as current.
 
 The Python analysis and data preparation workflow is available in [notebooks/health_data_quality_analysis.ipynb](notebooks/health_data_quality_analysis.ipynb).
 
