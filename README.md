@@ -73,7 +73,7 @@ The following figures are calculated from the committed 960-row raw dataset usin
 5. **Calculated completeness is consistently high across facilities**, ranging from approximately 99.3% to 99.7%. Chiweta and Katowo are lowest; Rumphi Central and Nyika are highest. This illustrates why completeness should be calculated from actual required-field presence rather than a separate simulated score.
 6. **The rate-normalised facility risk index** ranks Kachulu highest (8.1/100), followed by Rumphi Central (6.7) and Chitimba (6.6). The score gives equal weight to completeness shortfall, late reporting, source reviews, missing values and outliers. It is a follow-up prioritisation aid, not a validated facility-performance or clinical score.
 
-The notebook reproduces these calculations and provides the detailed facility, programme and monthly breakdowns.
+The committed raw CSV is the source of truth for the 960-row baseline. Rebuild the Power BI input with `python scripts/rebuild_processed_dataset.py`; the script applies the shared rules in `src/reporting.py` and writes `data/processed/health_facility_data_processed.csv`. The expanded notebook documents the separate, larger synthetic data-platform workflow.
 
 ## Dashboard and Outputs
 
@@ -122,7 +122,7 @@ The Power BI dashboard is implemented and included in the repository:
 
 ### Power BI report screenshots
 
-These are existing exports of the four Power BI report pages, not screenshots of the Streamlit app.
+These are exports of the four Power BI report pages, not screenshots of the Streamlit app. The PBIX stores an imported data snapshot: after rebuilding the processed CSV, refresh the PBIX in Power BI Desktop, verify its unfiltered KPIs against the Key Findings above, save the report and regenerate these screenshots. Until that manual refresh is complete, the PBIX and screenshots should be treated as potentially stale.
 
 ![Data Quality Overview](dashboard/Data_Quality_Overview.png)
 
@@ -193,9 +193,11 @@ To reproduce the analysis, launch Jupyter from the repository root. The notebook
 git clone https://github.com/MkandawireChico/Health-facility-data-quality-analysis-using-synthetic-data-.git
 cd Health-facility-data-quality-analysis-using-synthetic-data-
 pip install -r requirements.txt
+python scripts/rebuild_processed_dataset.py
+# Rebuild the 960-row processed dataset and Power BI input.
+
 jupyter notebook notebooks/health_data_quality_analysis.ipynb
-# Run all cells from top to bottom to regenerate the synthetic data,
-# calculate quality metrics and refresh the exported charts.
+# Run the expanded synthetic data-platform workflow as documented in the notebook.
 
 # Run the automated tests from the repository root:
 pytest -q
