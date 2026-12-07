@@ -213,7 +213,7 @@ Demonstrates skills relevant to: Data Technician · Data Analyst · Monitoring &
 - Capture and add genuine screenshots of the deployed Streamlit app after completing a visual browser QA pass
 - Validate the statistical thresholds and peer-group assumptions against appropriately governed operational data before any real-world use
 - Extend the automated tests to cover the production data-quality module and end-to-end dataset generation
-- If properly anonymised and aggregated operational reporting data ever becomes available for a comparable workflow, assess whether the synthetic patterns generalise
+- If properly anonymised and aggregated operational reporting data ever becomes available for a comparable workflow, assess whether the generated case-study patterns generalise
 
 ## Author
 
@@ -227,7 +227,7 @@ BSc Management Information Systems, Malawi University of Business and Applied Sc
 The project is being expanded beyond the original 960-row demonstration into a reproducible, multi-year health reporting platform. The target cohort is 120 illustrative facilities across six Malawi-oriented district labels, 60 monthly periods, eight programme areas and 40 indicators — **288,000 facility-month-indicator records**.
 
 - [Expanded platform build blueprint](docs/data_platform_blueprint.md)
-- [Scalable synthetic data generator](src/scale_data_generator.py)
+- [Scalable data generator](src/scale_data_generator.py)
 - [Generator test suite](tests/test_scale_data_generator.py)
 
 Generate the expanded cohort locally with `python src/scale_data_generator.py`. The generated fact table, facility dimension and run manifest are written under `data/warehouse/raw/`. Generated CSVs are reproducible from the fixed seed and configuration and are intentionally not committed as large generated files. All records are generated for analysis and do not represent actual facility performance.
