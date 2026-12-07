@@ -10,7 +10,7 @@ All data behind this dashboard is synthetic (see the project [README](../README.
 
 ## 1. Data source
 
-Import `data/processed/health_facility_data_processed.csv`. This file contains all calculated data quality metrics including:
+Import `data/processed/health_facility_data_processed.csv`. Rebuild this file from the committed raw synthetic CSV with `python scripts/rebuild_processed_dataset.py` before refreshing the Power BI report. The rebuild uses the shared `src/reporting.py` assessment pipeline. The processed file contains:
 - `Calculated_Completeness` (0-1 scale, based on actual field presence)
 - `Calculated_Timeliness` ("On Time" or "Late", based on reporting dates)
 - `Consistency_Flag` ("Consistent", "Review Required", or "Unknown Sources", using a 20% relative AND 5-unit absolute threshold)
@@ -18,6 +18,14 @@ Import `data/processed/health_facility_data_processed.csv`. This file contains a
 - `Reported_Value_Missing` (boolean, ground truth from data generation)
 - Source comparison fields: `Source_Max`, `Source_Min`, `Source_Discrepancy`, `Source_Discrepancy_Pct`
 - `Month` (period field for time-based analysis)
+
+### Verified baseline for the committed 960-row synthetic dataset
+
+After rebuilding the processed CSV, the expected unfiltered baseline is: 99.5% calculated field completeness; 80.8% on-time reporting (776/960); 93.3% source consistency (896/960); 64 source reviews; 28 missing reported values; 184 late reports; 14 IQR outliers; and 271 distinct records with at least one primary quality issue (28.2%). Issue categories overlap, so their counts must not be added to obtain the distinct-record total. These are synthetic demonstration results, not real facility or Ministry of Health findings.
+
+### Refreshing the report
+
+The `.pbix` file stores its own imported data snapshot. Updating the processed CSV does not automatically update an already-saved Power BI report. In Power BI Desktop, open the PBIX, confirm its source points to `data/processed/health_facility_data_processed.csv`, select **Refresh**, check the unfiltered KPI cards against the baseline above, then save the PBIX. Re-export the four dashboard page screenshots only after the refreshed report passes those checks. Until this manual refresh is completed, treat the PBIX and its existing screenshots as potentially stale.
 
 ## 2. Data model
 
