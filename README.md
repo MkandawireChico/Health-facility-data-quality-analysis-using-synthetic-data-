@@ -9,7 +9,7 @@ The analysis identifies incomplete records, inconsistencies between reporting sy
 
 Built as a portfolio demonstration for Data Technician, Data Analyst, Monitoring & Evaluation (M&E), and health informatics roles.
 
-**All data in this project is synthetic, generated programmatically with a fixed random seed (see `notebooks/health_data_quality_analysis.ipynb`, Section 1). It does not represent actual patient, facility, or Ministry of Health data. Facility names are illustrative, chosen to be plausible for the district, not drawn from any real facility list.**
+**The case-study records are generated programmatically with a fixed random seed (see `notebooks/health_data_quality_analysis.ipynb`, Section 1). They do not represent actual patient, facility, or Ministry of Health data. Facility names are illustrative and are not drawn from an official facility list.**
 
 ## Problem Statement
 
@@ -73,7 +73,7 @@ The following figures are calculated from the committed 960-row raw dataset usin
 5. **Calculated completeness is consistently high across facilities**, ranging from approximately 99.3% to 99.7%. Chiweta and Katowo are lowest; Rumphi Central and Nyika are highest. This illustrates why completeness should be calculated from actual required-field presence rather than a separate simulated score.
 6. **The rate-normalised facility risk index** ranks Kachulu highest (8.1/100), followed by Rumphi Central (6.7) and Chitimba (6.6). The score gives equal weight to completeness shortfall, late reporting, source reviews, missing values and outliers. It is a follow-up prioritisation aid, not a validated facility-performance or clinical score.
 
-The committed raw CSV is the source of truth for the 960-row baseline. Rebuild the Power BI input with `python scripts/rebuild_processed_dataset.py`; the script applies the shared rules in `src/reporting.py` and writes `data/processed/health_facility_data_processed.csv`. The expanded notebook documents the separate, larger synthetic data-platform workflow.
+The committed raw CSV is the source of truth for the 960-row baseline. Rebuild the Power BI input with `python scripts/rebuild_processed_dataset.py`; the script applies the shared rules in `src/reporting.py` and writes `data/processed/health_facility_data_processed.csv`. The expanded notebook documents the separate, larger generated health-data platform workflow.
 
 ## Dashboard and Outputs
 
@@ -97,7 +97,7 @@ pip install -r requirements.txt
 streamlit run dashboard/streamlit_app.py
 ```
 
-The app prefers `data/raw/synthetic_health_facility_data.csv` and falls back to the processed export only if the raw file is unavailable. Uploaded CSVs must include Facility, Programme, Indicator, Month, Reported_Value, Target_Value, Data_Source, Paper_Value, EMR_Value and DHIS2_Value. The shared `src/reporting.py` pipeline validates the intake, normalises numeric/date fields, recalculates completeness from field presence, applies the hybrid source-consistency and IQR outlier rules, and builds facility and issue summaries. If both `Submission_Date` and `Deadline_Date` are supplied, timeliness is calculated from those actual dates; otherwise the bundled synthetic `Timeliness` field is used. Records with fewer than two available source values are marked `Unknown Sources`, not silently counted as consistent. The source-reconciliation tab explains the production hybrid threshold and its limitations. The risk index is a transparent prioritisation aid, not a validated facility-performance score.
+The app prefers `data/raw/synthetic_health_facility_data.csv` and falls back to the processed export only if the raw file is unavailable. Uploaded CSVs must include Facility, Programme, Indicator, Month, Reported_Value, Target_Value, Data_Source, Paper_Value, EMR_Value and DHIS2_Value. The shared `src/reporting.py` pipeline validates the intake, normalises numeric/date fields, recalculates completeness from field presence, applies the hybrid source-consistency and IQR outlier rules, and builds facility and issue summaries. If both `Submission_Date` and `Deadline_Date` are supplied, timeliness is calculated from those actual dates; otherwise the bundled `Timeliness` field is used. Records with fewer than two available source values are marked `Unknown Sources`, not silently counted as consistent. The source-reconciliation tab explains the production hybrid threshold and its limitations. The risk index is a transparent prioritisation aid, not a validated facility-performance score.
 
 #### Deploy on Streamlit Community Cloud
 
@@ -144,7 +144,7 @@ A Monitoring & Evaluation Officer could use the dashboard to prioritise follow-u
 health-facility-data-quality/
 ├── data/
 │   ├── raw/
-│   │   └── synthetic_health_facility_data.csv       # As generated, before cleaning
+│   │   └── synthetic_health_facility_data.csv       # Original generated source data
 │   └── processed/
 │       └── health_facility_data_processed.csv       # Cleaned + all quality flags added
 ├── notebooks/
@@ -162,7 +162,7 @@ health-facility-data-quality/
 │   └── powerbi_dashboard_documentation.md           # Implementation and design guide
 ├── src/
 │   ├── reporting.py                                  # CSV intake and reusable reporting workflow
-│   ├── data_generator.py                             # Synthetic data generation module
+│   ├── data_generator.py                             # Data generation module
 │   └── data_quality.py                              # Data quality assessment functions
 ├── tests/
 │   ├── test_data_quality.py                          # Automated tests for data quality rules
@@ -197,7 +197,7 @@ python scripts/rebuild_processed_dataset.py
 # Rebuild the 960-row processed dataset and Power BI input.
 
 jupyter notebook notebooks/health_data_quality_analysis.ipynb
-# Run the expanded synthetic data-platform workflow as documented in the notebook.
+# Run the expanded data-platform workflow as documented in the notebook.
 
 # Run the automated tests from the repository root:
 pytest -q
@@ -224,13 +224,13 @@ BSc Management Information Systems, Malawi University of Business and Applied Sc
 
 ## Expanded Health Data Intelligence Platform
 
-The project is being expanded beyond the original 960-row demonstration into a reproducible, multi-year synthetic health reporting platform. The target cohort is 120 synthetic facilities across six Malawi-oriented district labels, 60 monthly periods, eight programme areas and 40 indicators — **288,000 facility-month-indicator records**.
+The project is being expanded beyond the original 960-row demonstration into a reproducible, multi-year health reporting platform. The target cohort is 120 illustrative facilities across six Malawi-oriented district labels, 60 monthly periods, eight programme areas and 40 indicators — **288,000 facility-month-indicator records**.
 
 - [Expanded platform build blueprint](docs/data_platform_blueprint.md)
 - [Scalable synthetic data generator](src/scale_data_generator.py)
 - [Generator test suite](tests/test_scale_data_generator.py)
 
-Generate the expanded cohort locally with `python src/scale_data_generator.py`. The generated fact table, facility dimension and run manifest are written under `data/warehouse/raw/`. Generated CSVs are reproducible from the fixed seed and configuration and are intentionally not committed as large generated files. All records are synthetic and do not represent actual facility performance.
+Generate the expanded cohort locally with `python src/scale_data_generator.py`. The generated fact table, facility dimension and run manifest are written under `data/warehouse/raw/`. Generated CSVs are reproducible from the fixed seed and configuration and are intentionally not committed as large generated files. All records are generated for analysis and do not represent actual facility performance.
 
 
 ### Staging and data-quality pipeline
@@ -270,7 +270,7 @@ groups, then builds retrospective monthly issue-rate control limits. Run it
 after staging with `python src/statistical_monitoring.py`. Statistical signals
 are verification prompts, not proof of errors; the control limits are
 retrospective descriptive limits, not a prospective alerting service. The
-monitoring code does not use synthetic ground-truth labels.
+monitoring code does not use injected reference labels.
 
 
 ### Expanded platform Streamlit workspace
@@ -278,7 +278,7 @@ monitoring code does not use synthetic ground-truth labels.
 The Streamlit app now includes an **Expanded platform** tab. Upload a staged
 multi-year reporting CSV to view monthly issue trends, facility follow-up rates,
 programme/indicator profiles, MAD/IQR peer anomalies and retrospective monthly
-issue-rate monitoring. If synthetic ground-truth labels are present, the page
+issue-rate monitoring. If injected reference labels are present, the page
 also reports detector evaluation metrics; without those labels it deliberately
 does not invent precision or recall values.
 
@@ -302,7 +302,7 @@ generation, source validation, staging/quarantine, detector evaluation,
 longitudinal profiles, statistical peer anomalies and monthly monitoring.
 It exports reproducible artefacts under `data/warehouse/` (ignored by Git)
 and explicitly checks that operational predictions are unchanged when
-synthetic ground-truth columns are removed. Run it from the repository root
+injected reference-label columns are removed. Run it from the repository root
 after installing dependencies; the default run processes all 288,000 records.
 
 
