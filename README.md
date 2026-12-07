@@ -115,16 +115,12 @@ The four-page Power BI report structure is included in the repository. Its impor
 
 - Power BI file: [dashboard/health_facility_data_quality_dashboard.pbix](dashboard/health_facility_data_quality_dashboard.pbix)
 - Dashboard documentation: [dashboard/powerbi_dashboard_documentation.md](dashboard/powerbi_dashboard_documentation.md)
-- Data Quality Overview: [dashboard/Data_Quality_Overview.png](dashboard/Data_Quality_Overview.png)
-- Facility Performance: [dashboard/Facility_Performance.png](dashboard/Facility_Performance.png)
-- Source Consistency: [dashboard/Source_Consistency.png](dashboard/Source_Consistency.png)
-- Programme Monitoring: [dashboard/Programme_Monitoring.png](dashboard/Programme_Monitoring.png)
 
 ### Power BI refresh status
 
-The existing PBIX and four PNG exports contain an older imported data snapshot. Visual inspection found 87% completeness, 81% timely reporting, 64% source consistency and 537 records requiring review. These figures do not match the current verified Python baseline above. The Source Consistency page also contains an outdated 10% threshold explanation.
+The existing PBIX contains an older imported data snapshot. Its visuals do not match the current verified Python baseline above, and the Source Consistency page contains an outdated threshold explanation. The old page screenshots have been removed from the repository until the report is refreshed and checked.
 
-The screenshots are therefore not displayed here as current results. Refresh the PBIX in Power BI Desktop, update its measures and threshold callout using [the Power BI refresh checklist](dashboard/powerbi_dashboard_documentation.md), verify all KPIs, save the report and replace the four PNG exports before presenting the Power BI pages as current.
+Refresh the PBIX in Power BI Desktop, update its measures and threshold callout using [the Power BI refresh checklist](dashboard/powerbi_dashboard_documentation.md), verify all KPIs and save the report. Corrected page screenshots will be added after this review.
 
 The Python analysis and data preparation workflow is available in [notebooks/health_data_quality_analysis.ipynb](notebooks/health_data_quality_analysis.ipynb).
 
@@ -149,10 +145,6 @@ health-facility-data-quality/
 ├── dashboard/
 │   ├── health_facility_data_quality_dashboard.pbix  # Finished Power BI dashboard
 │   ├── streamlit_app.py                             # Interactive Streamlit companion
-│   ├── Data_Quality_Overview.png                     # Dashboard page export
-│   ├── Facility_Performance.png                      # Dashboard page export
-│   ├── Programme_Monitoring.png                      # Dashboard page export
-│   ├── Source_Consistency.png                        # Dashboard page export
 │   └── powerbi_dashboard_documentation.md           # Implementation and design guide
 ├── src/
 │   ├── reporting.py                                  # CSV intake and reusable reporting workflow
@@ -170,7 +162,7 @@ health-facility-data-quality/
 └── README.md
 ```
 
-**What belongs where:** `data/` holds the raw and processed datasets; `notebooks/` contains the reproducible analysis; `docs/` defines the upload contract and operational workflow; `dashboard/` contains the Power BI report, exports and Streamlit workspace; `src/` contains reusable data generation, assessment and reporting logic; `tests/` covers quality rules, intake/assessment behaviour and app rendering; `visuals/charts/` holds notebook chart exports.
+**What belongs where:** `data/` holds the raw and processed datasets; `notebooks/` contains the reproducible analysis; `docs/` defines the upload contract and operational workflow; `dashboard/` contains the Power BI report, documentation and Streamlit workspace; `src/` contains reusable data generation, assessment and reporting logic; `tests/` covers quality rules, intake/assessment behaviour and app rendering; `visuals/charts/` holds notebook chart exports.
 
 ## How to Run
 
