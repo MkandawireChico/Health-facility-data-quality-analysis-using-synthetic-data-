@@ -2,15 +2,15 @@
 
 **Status: built.** A Power BI report file exists at `dashboard/health_facility_data_quality_dashboard.pbix` with four pages: Data Quality Overview, Facility Performance, Source Consistency, and Programme Monitoring. Screenshots of each page are available in the dashboard folder.
 
-This documentation describes the data model, measures, and design that were used to build the report, based on the fields and findings in `data/processed/health_facility_data_processed.csv` (produced by `notebooks/health_data_quality_analysis.ipynb`).
+This documentation describes the report's data model, measures and design. The current Power BI input is `data/processed/health_facility_data_processed.csv`, rebuilt through the shared assessment pipeline.
 
-All data behind this dashboard is synthetic (see the project [README](../README.md)). Any screenshots added after building should carry the same synthetic-data notice.
+The report uses generated case-study records for demonstration and method testing. The records do not represent actual patient, facility or Ministry of Health reporting.
 
 ---
 
 ## 1. Data source
 
-Import `data/processed/health_facility_data_processed.csv`. Rebuild this file from the committed raw synthetic CSV with `python scripts/rebuild_processed_dataset.py` before refreshing the Power BI report. The rebuild uses the shared `src/reporting.py` assessment pipeline. The processed file contains:
+Import `data/processed/health_facility_data_processed.csv`. Rebuild this file from the committed raw source CSV with `python scripts/rebuild_processed_dataset.py` before refreshing the Power BI report. The rebuild uses the shared `src/reporting.py` assessment pipeline. The processed file contains:
 - `Calculated_Completeness` (0-1 scale, based on actual field presence)
 - `Calculated_Timeliness` ("On Time" or "Late", based on reporting dates)
 - `Consistency_Flag` ("Consistent", "Review Required", or "Unknown Sources", using a 20% relative AND 5-unit absolute threshold)
@@ -19,9 +19,9 @@ Import `data/processed/health_facility_data_processed.csv`. Rebuild this file fr
 - Source comparison fields: `Source_Max`, `Source_Min`, `Source_Discrepancy`, `Source_Discrepancy_Pct`
 - `Month` (period field for time-based analysis)
 
-### Verified baseline for the committed 960-row synthetic dataset
+### Verified baseline for the 960-row case-study dataset
 
-After rebuilding the processed CSV, the expected unfiltered baseline is: 99.5% calculated field completeness; 80.8% on-time reporting (776/960); 93.3% source consistency (896/960); 64 source reviews; 28 missing reported values; 184 late reports; 14 IQR outliers; and 271 distinct records with at least one primary quality issue (28.2%). Issue categories overlap, so their counts must not be added to obtain the distinct-record total. These are synthetic demonstration results, not real facility or Ministry of Health findings.
+After rebuilding the processed CSV, the expected unfiltered baseline is: 99.5% calculated field completeness; 80.8% on-time reporting (776/960); 93.3% source consistency (896/960); 64 source reviews; 28 missing reported values; 184 late reports; 14 IQR outliers; and 271 distinct records with at least one primary quality issue (28.2%). Issue categories overlap, so their counts must not be added to obtain the distinct-record total. These are case-study results, not real facility or Ministry of Health findings.
 
 ### Refreshing the report
 
@@ -45,13 +45,19 @@ Overall Completeness = AVERAGE(health_facility_data_processed[Calculated_Complet
 Timely Reporting % = 
     DIVIDE(
         CALCULATE(COUNTROWS(health_facility_data_processed), health_facility_data_processed[Calculated_Timeliness] = "On Time"),
-        COUNTROWS(health_facility_data_processed)
+        CALCULATE(
+            COUNTROWS(health_facility_data_processed),
+            health_facility_data_processed[Calculated_Timeliness] IN {"On Time", "Late"}
+        )
     )
 
 Source Consistency % = 
     DIVIDE(
         CALCULATE(COUNTROWS(health_facility_data_processed), health_facility_data_processed[Consistency_Flag] = "Consistent"),
-        COUNTROWS(health_facility_data_processed)
+        CALCULATE(
+            COUNTROWS(health_facility_data_processed),
+            health_facility_data_processed[Consistency_Flag] IN {"Consistent", "Review Required"}
+        )
     )
 
 Missing Reports = CALCULATE(COUNTROWS(health_facility_data_processed), health_facility_data_processed[Reported_Value_Missing] = TRUE)
@@ -61,7 +67,7 @@ Late Reports = CALCULATE(COUNTROWS(health_facility_data_processed), health_facil
 Outlier Count = CALCULATE(COUNTROWS(health_facility_data_processed), health_facility_data_processed[Outlier_Flag] = TRUE)
 ```
 
-**Why `DIVIDE()` instead of `/`:** returns `BLANK()` rather than erroring when a filter/slicer selection produces a zero-row context (e.g. a facility/month combination with no records) — this happens often once slicers are added.
+**Why `DIVIDE()` instead of `/`:** returns `BLANK()` rather than erroring when a filter/slicer selection produces a zero-row context (e.g. a facility/month combination with no records).
 
 ## 4. Facility risk table (calculated in Power Query or DAX)
 
