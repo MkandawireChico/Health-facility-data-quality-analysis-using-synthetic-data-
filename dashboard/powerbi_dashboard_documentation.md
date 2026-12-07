@@ -1,6 +1,6 @@
 # Power BI Dashboard — Implementation Documentation
 
-**Status: built.** A Power BI report file exists at `dashboard/health_facility_data_quality_dashboard.pbix` with four pages: Data Quality Overview, Facility Performance, Source Consistency, and Programme Monitoring. Screenshots of each page are available in the dashboard folder.
+**Status: report layout built; data refresh and visual correction pending.** The PBIX contains four pages: Data Quality Overview, Facility Performance, Source Consistency, and Programme Monitoring. The current imported snapshot and screenshots are outdated and must not be presented as the current results.
 
 This documentation describes the report's data model, measures and design. The current Power BI input is `data/processed/health_facility_data_processed.csv`, rebuilt through the shared assessment pipeline.
 
@@ -25,7 +25,16 @@ After rebuilding the processed CSV, the expected unfiltered baseline is: 99.5% c
 
 ### Refreshing the report
 
-The `.pbix` file stores its own imported data snapshot. Updating the processed CSV does not automatically update an already-saved Power BI report. In Power BI Desktop, open the PBIX, confirm its source points to `data/processed/health_facility_data_processed.csv`, select **Refresh**, check the unfiltered KPI cards against the baseline above, then save the PBIX. Re-export the four dashboard page screenshots only after the refreshed report passes those checks. Until this manual refresh is completed, treat the PBIX and its existing screenshots as potentially stale.
+The `.pbix` file stores its own imported data snapshot. Updating the processed CSV does not automatically update an already-saved Power BI report. The checked-in screenshots currently show 87% completeness, 81% timely reporting, 64% source consistency and 537 records requiring review. These values conflict with the verified Python baseline above. The Source Consistency page also contains an old callout describing a 10% threshold. Do not publish the current PBIX or screenshots as current results.
+
+In Power BI Desktop, complete this sequence:
+1. Open the PBIX and confirm its source points to `data/processed/health_facility_data_processed.csv`.
+2. Refresh the imported data.
+3. Replace the Timely Reporting % and Source Consistency % measures with the DAX definitions in Section 3. These denominators exclude records with unknown status.
+4. Update the Records Requiring Review card to count rows where `Primary_Issue` is not `No Major Issue`.
+5. Replace the Source Consistency page's old 10% callout with the current hybrid rule: for positive source minima, flag only when relative discrepancy exceeds 20% AND absolute discrepancy exceeds 5 units; when the minimum is zero, apply the 5-unit absolute tolerance.
+6. Confirm the unfiltered KPI cards against the baseline above: 99.5% completeness, 80.8% on-time reporting, 93.3% source consistency, 271 records requiring review, 28 missing values, 184 late reports, 64 source reviews and 14 outliers.
+7. Save the PBIX and export fresh screenshots of all four pages, replacing the old PNG files in `dashboard/`.
 
 ## 2. Data model
 
@@ -65,6 +74,12 @@ Missing Reports = CALCULATE(COUNTROWS(health_facility_data_processed), health_fa
 Late Reports = CALCULATE(COUNTROWS(health_facility_data_processed), health_facility_data_processed[Calculated_Timeliness] = "Late")
 
 Outlier Count = CALCULATE(COUNTROWS(health_facility_data_processed), health_facility_data_processed[Outlier_Flag] = TRUE)
+
+Records Requiring Review =
+    CALCULATE(
+        COUNTROWS(health_facility_data_processed),
+        health_facility_data_processed[Primary_Issue] <> "No Major Issue"
+    )
 ```
 
 **Why `DIVIDE()` instead of `/`:** returns `BLANK()` rather than erroring when a filter/slicer selection produces a zero-row context (e.g. a facility/month combination with no records).
